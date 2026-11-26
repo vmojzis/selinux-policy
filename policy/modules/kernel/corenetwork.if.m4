@@ -25,10 +25,10 @@ define(`create_netif_interfaces',``
 #
 interface(`corenet_tcp_sendrecv_$1_if',`
 	gen_require(`
-		$3 $1_$2;
+		$3 $4;
 	')
 
-	allow dollarsone $1_$2:netif { tcp_send tcp_recv egress ingress };
+	allow dollarsone $4:netif { tcp_send tcp_recv egress ingress };
 ')
 
 ########################################
@@ -44,10 +44,10 @@ interface(`corenet_tcp_sendrecv_$1_if',`
 #
 interface(`corenet_udp_send_$1_if',`
 	gen_require(`
-		$3 $1_$2;
+		$3 $4;
 	')
 
-	allow dollarsone $1_$2:netif { udp_send egress };
+	allow dollarsone $4:netif { udp_send egress };
 ')
 
 ########################################
@@ -63,10 +63,10 @@ interface(`corenet_udp_send_$1_if',`
 #
 interface(`corenet_udp_receive_$1_if',`
 	gen_require(`
-		$3 $1_$2;
+		$3 $4;
 	')
 
-	allow dollarsone $1_$2:netif { udp_recv ingress };
+	allow dollarsone $4:netif { udp_recv ingress };
 ')
 
 ########################################
@@ -98,10 +98,10 @@ interface(`corenet_udp_sendrecv_$1_if',`
 #
 interface(`corenet_raw_send_$1_if',`
 	gen_require(`
-		$3 $1_$2;
+		$3 $4;
 	')
 
-	allow dollarsone $1_$2:netif { rawip_send egress };
+	allow dollarsone $4:netif { rawip_send egress };
 ')
 
 ########################################
@@ -117,10 +117,10 @@ interface(`corenet_raw_send_$1_if',`
 #
 interface(`corenet_raw_receive_$1_if',`
 	gen_require(`
-		$3 $1_$2;
+		$3 $4;
 	')
 
-	allow dollarsone $1_$2:netif { rawip_recv ingress };
+	allow dollarsone $4:netif { rawip_recv ingress };
 ')
 
 ########################################
@@ -859,13 +859,16 @@ interface(`corenet_ib_manage_subnet_$1_endport',`
 # create_netif_*_interfaces(linux_interfacename)
 #
 define(`create_netif_type_interfaces',`
-	create_netif_interfaces($1,netif_t,type)
+	create_netif_interfaces($1,netif_t,type,$1_netif_t)
+')
+define(`create_netif_netif_t_interfaces',`
+	create_netif_interfaces($1,netif_t,type,netif_t)
 ')
 define(`create_netif_type_interfaces_controlled',`
 	create_netif_interfaces_controlled($1,netif_t,type)
 ')
 define(`create_netif_attrib_interfaces',`
-	create_netif_interfaces($1,netif,attribute)
+	create_netif_interfaces($1,netif,attribute,$1_netif)
 ')
 define(`create_netif_attrib_interfaces_controlled',`
 	create_netif_interfaces_controlled($1,netif,attribute)
@@ -875,7 +878,11 @@ define(`create_netif_attrib_interfaces_controlled',`
 # network_interface(linux_interfacename,mls_sensitivity)
 #
 define(`network_interface',`
-	create_netif_type_interfaces($1)
+	ifdef(`enable_mls',`
+		create_netif_type_interfaces($1)
+	',`
+		create_netif_netif_t_interfaces($1)
+	')
 ')
 
 define(`network_interface_controlled',`
